@@ -1,0 +1,123 @@
+﻿@model List<nyatproje.Models.Order>
+@using nyatproje.Patterns.Observer
+@using nyatproje.Models
+
+@{
+    ViewData["Title"] = "Warehouse Dashboard";
+    var products = ViewBag.Products as List<Product>;
+}
+
+<h2 class="mb-4">Warehouse Dashboard</h2>
+
+<!-- ===================== -->
+<!-- NOTIFICATIONS          -->
+<!-- ===================== -->
+<h4>Notifications</h4>
+@if (NotificationCenter.Messages != null && NotificationCenter.Messages.Any())
+{
+    foreach (var msg in NotificationCenter.Messages)
+    {
+        <div class="alert alert-warning">⚠️ @msg</div>
+    }
+}
+else
+{
+    <div class="alert alert-success">No notifications</div>
+}
+
+<hr />
+
+<!-- ===================== -->
+<!-- ORDERS TABLE           -->
+<!-- ===================== -->
+<h4>Orders</h4>
+<table class="table table-bordered">
+    <thead class="table-dark">
+        <tr>
+            <th>Order ID</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var o in Model)
+        {
+            <tr>
+                <td>@o.Id</td>
+                <td>@o.TotalPrice ₺</td>
+                <td>
+                    <span class="badge bg-info">@o.GetStatus()</span>
+                </td>
+                <td>
+                    @if (o.GetStatus() == "In Preparation")
+                    {
+                        <form asp-action="ShipOrder" method="post">
+                            <input type="hidden" name="orderId" value="@o.Id" />
+                            <button class="btn btn-primary btn-sm">
+                                Ship Order
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <span class="text-muted">—</span>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<hr />
+
+<!-- ===================== -->
+<!-- STOCK MANAGEMENT       -->
+<!-- ===================== -->
+<h4>Stock Management</h4>
+<table class="table table-bordered">
+    <thead class="table-secondary">
+        <tr>
+            <th>Product</th>
+            <th>Current Stock</th>
+            <th>Threshold</th>
+            <th>Status</th>
+            <th>Increase Stock</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (products != null)
+        {
+            foreach (var p in products)
+            {
+                <tr class="@(p.Stock <= p.Threshold ? "table-danger" : "")">
+                    <td>@p.Name</td>
+                    <td>@p.Stock</td>
+                    <td>@p.Threshold</td>
+                    <td>
+                        @if (p.Stock <= p.Threshold)
+                        {
+                            <span class="badge bg-danger">⚠️ Low Stock</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">OK</span>
+                        }
+                    </td>
+                    <td>
+                        <form asp-action="IncreaseStock" method="post"
+                              class="d-flex gap-2">
+                            <input type="hidden" name="productId" value="@p.Id" />
+                            <input type="number" name="amount" value="10"
+                                   min="1" class="form-control form-control-sm"
+                                   style="width:80px;" />
+                            <button class="btn btn-success btn-sm">
+                                + Add
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>

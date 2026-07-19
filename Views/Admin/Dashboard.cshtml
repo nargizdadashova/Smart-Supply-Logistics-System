@@ -1,0 +1,128 @@
+﻿@model List<nyatproje.Models.Order>
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+<h2 class="mb-4">Admin Dashboard</h2>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<a asp-action="CreateProduct" class="btn btn-primary mb-3">
+    + Add Product
+</a>
+
+<!--  LOW STOCK ALERTS -->
+@if (NotificationCenter.PurchasingAlerts != null &&
+    NotificationCenter.PurchasingAlerts.Any())
+{
+    <h4 class="mt-2"> Low Stock Alerts</h4>
+    <table class="table table-bordered mb-4">
+        <thead class="table-warning">
+            <tr>
+                <th>Product</th>
+                <th>Current Stock</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var alert in NotificationCenter.PurchasingAlerts)
+            {
+                <tr>
+                    <td>@alert.ProductName</td>
+                    <td>@alert.CurrentStock</td>
+                    <td>
+                        @if (alert.MessageSent)
+                        {
+                            <span class="badge bg-success">Message Sent ✓</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Pending</span>
+                        }
+                    </td>
+                    <td>
+                        @if (!alert.MessageSent)
+                        {
+                            <form asp-action="SendToPurchasing" method="post">
+                                <input type="hidden" name="productName"
+                                       value="@alert.ProductName" />
+                                <button class="btn btn-warning btn-sm">
+                                    Send to Purchasing Dept.
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="text-muted">Already notified</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<h4>Orders</h4>
+<table class="table table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>Order ID</th>
+            <th>User</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var o in Model)
+        {
+            <tr>
+                <td>@o.Id</td>
+                <td>@o.UserId</td>
+                <td>@o.TotalPrice ₺</td>
+                <td>
+                    <span class="badge
+                        @(o.GetStatus() == "Approved"        ? "bg-success" :
+                          o.GetStatus() == "In Preparation"  ? "bg-warning text-dark" :
+                          o.GetStatus() == "Shipped"         ? "bg-info" :
+                          o.GetStatus() == "Delivered"       ? "bg-primary" :
+                          o.GetStatus() == "Cancelled"       ? "bg-danger" :
+                          o.GetStatus() == "Returned"        ? "bg-secondary" :
+                                                               "bg-light text-dark")">
+                        @o.GetStatus()
+                    </span>
+                </td>
+                <td>
+                    @if (o.GetStatus() == "Approved")
+                    {
+                        <form asp-action="MoveToNext" method="post" style="display:inline;">
+                            <input type="hidden" name="orderId" value="@o.Id" />
+                            <button class="btn btn-success btn-sm">→ In Preparation</button>
+                        </form>
+                    }
+
+                    @if (o.GetStatus() != "Cancelled" &&
+                   o.GetStatus() != "Delivered" &&
+                   o.GetStatus() != "Returned" &&
+                   o.GetStatus() != "Shipped")
+                    {
+                        <form asp-action="CancelOrder" method="post" style="display:inline;">
+                            <input type="hidden" name="orderId" value="@o.Id" />
+                            <button class="btn btn-danger btn-sm">Cancel</button>
+                        </form>
+                    }
+
+                    @if (o.GetStatus() == "Cancelled" ||
+                   o.GetStatus() == "Delivered" ||
+                   o.GetStatus() == "Returned")
+                    {
+                        <span class="text-muted">—</span>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

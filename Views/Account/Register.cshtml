@@ -1,0 +1,30 @@
+﻿@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="container mt-5" style="max-width:400px;">
+
+    <h2>Register</h2>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">@ViewBag.Error</div>
+    }
+
+    <form method="post" asp-controller="Account" asp-action="Register">
+
+        <input class="form-control mb-2" name="name" placeholder="Name" />
+
+        <input class="form-control mb-2" name="email" placeholder="Email" />
+
+        <input type="password" class="form-control mb-2" name="password" placeholder="Password" />
+
+        <button class="btn btn-success w-100">Register</button>
+
+    </form>
+
+    <div class="mt-2 text-center">
+        <a href="/Account/Login">Already have an account? Login</a>
+    </div>
+
+</div>

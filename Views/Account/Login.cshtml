@@ -1,0 +1,28 @@
+﻿@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="container mt-5" style="max-width:400px;">
+
+    <h2>Login</h2>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">@ViewBag.Error</div>
+    }
+
+    <form method="post" asp-controller="Account" asp-action="Login">
+
+        <input class="form-control mb-2" name="email" placeholder="Email" />
+
+        <input type="password" class="form-control mb-2" name="password" placeholder="Password" />
+
+        <button class="btn btn-primary w-100">Login</button>
+
+    </form>
+
+    <div class="mt-2 text-center">
+        <a href="/Account/Register">Create new account</a>
+    </div>
+
+</div>

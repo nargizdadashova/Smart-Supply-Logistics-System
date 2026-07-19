@@ -1,0 +1,33 @@
+﻿@model List<nyatproje.Models.Product>
+
+<h2>Products</h2>
+
+<a asp-action="CreateSimple" class="btn btn-primary">Add Simple</a>
+<a asp-action="CreateComposite" class="btn btn-warning">Add Composite</a>
+
+<table class="table mt-3">
+    <tr>
+        <th>Name</th>
+        <th>Price</th>
+        <th>Stock</th>
+        <th>Type</th>
+        <th></th>
+    </tr>
+
+    @foreach (var p in Model)
+    {
+        <tr>
+            <td>@p.Name</td>
+            <td>@p.Price</td>
+            <td>@p.Stock</td>
+           
+
+            <td>
+                <form asp-action="DeleteProduct" method="post">
+                    <input type="hidden" name="id" value="@p.Id" />
+                    <button class="btn btn-danger btn-sm">Delete</button>
+                </form>
+            </td>
+        </tr>
+    }
+</table>

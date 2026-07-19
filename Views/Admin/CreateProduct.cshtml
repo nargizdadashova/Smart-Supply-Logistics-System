@@ -1,0 +1,45 @@
+﻿<h2>Create Product</h2>
+
+<form method="post">
+
+    <input name="name" class="form-control mb-2" placeholder="Name" />
+
+    <select name="type" class="form-control mb-2" id="typeSelect">
+        <option value="Simple">Simple</option>
+        <option value="Composite">Composite</option>
+    </select>
+
+    <!-- SIMPLE -->
+    <div id="simpleFields">
+        <input name="price" class="form-control mb-2" placeholder="Price" />
+        <input name="stock" class="form-control mb-2" placeholder="Stock" />
+        <input name="threshold" class="form-control mb-2" placeholder="Threshold" />
+    </div>
+
+    <!-- COMPOSITE -->
+    <div id="compositeFields" style="display:none;">
+        <h5>Select Components</h5>
+
+        @foreach (var p in ViewBag.SimpleProducts)
+        {
+                <div>
+                    <input type="checkbox" name="componentIds" value="@p.Id" />
+                @p.Name (@p.Price ₺)
+                </div>
+        }
+    </div>
+
+    <button class="btn btn-success mt-3">Create</button>
+</form>
+
+<script>
+document.getElementById("typeSelect").addEventListener("change", function () {
+    if (this.value === "Composite") {
+        document.getElementById("simpleFields").style.display = "none";
+        document.getElementById("compositeFields").style.display = "block";
+    } else {
+        document.getElementById("simpleFields").style.display = "block";
+        document.getElementById("compositeFields").style.display = "none";
+    }
+});
+</script>

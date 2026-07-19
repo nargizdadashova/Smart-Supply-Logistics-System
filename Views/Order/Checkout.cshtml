@@ -1,0 +1,153 @@
+﻿@model nyatproje.Models.Cart
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<h2 class="mb-4">Checkout</h2>
+
+@if (Model == null || !Model.Items.Any())
+{
+    <div class="alert alert-warning">Your cart is empty.</div>
+}
+else
+{
+    <!-- CART ITEMS -->
+    <table class="table table-bordered">
+        <thead class="table-light">
+            <tr>
+                <th>Product</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                decimal total = 0;
+            }
+            @foreach (var item in Model.Items)
+            {
+                var itemTotal = item.Product.Price * item.Quantity;
+                total += itemTotal;
+                <tr>
+                    <td>@item.Product.Name</td>
+                    <td>@item.Product.Price ₺</td>
+                    <td>@item.Quantity</td>
+                    <td>@itemTotal ₺</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <h4 class="text-end mb-4">
+        Products Total: <strong>@total ₺</strong>
+    </h4>
+
+    <form asp-controller="Order" asp-action="PlaceOrder" method="post">
+
+        <!-- PAYMENT METHOD -->
+        <div class="card mb-3">
+            <div class="card-header"><strong>Payment Method</strong></div>
+            <div class="card-body">
+                <select name="paymentMethod" class="form-select" required>
+                    <option value="CreditCard">Credit Card</option>
+                    <option value="BankTransfer">Bank Transfer</option>
+                    <option value="Crypto">Crypto</option>
+
+                </select>
+            </div>
+        </div>
+
+        <!-- CARGO COMPANY — Adapter Pattern -->
+        <div class="card mb-3">
+            <div class="card-header"><strong>Cargo Company</strong></div>
+            <div class="card-body">
+                <select name="cargoCompany" class="form-select" required
+                        id="cargoSelect">
+                    <option value="ArasAdapter">Aras Kargo</option>
+                    <option value="YurticiAdapter">Yurtiçi Kargo</option>
+                    <option value="GlobalExpressAdapter">GlobalExpress</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- CARGO DETAILS — weight & distance -->
+        <div class="card mb-3">
+            <div class="card-header"><strong>Shipment Details</strong></div>
+            <div class="card-body row">
+                <div class="col-md-6">
+                    <label class="form-label">Weight (kg)</label>
+                    <input type="number" name="weight" class="form-control"
+                           value="1" min="0.1" step="0.1" required />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Distance (km)</label>
+                    <input type="number" name="distance" class="form-control"
+                           value="100" min="1" required />
+                </div>
+            </div>
+        </div>
+
+        <!-- EXTRA SERVICES — Decorator Pattern -->
+        <div class="card mb-4">
+            <div class="card-header"><strong>Extra Services</strong></div>
+            <div class="card-body">
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox"
+                           name="addInsurance" value="true" id="insCheck" />
+                    <label class="form-check-label" for="insCheck">
+                        Insurance (+50 ₺)
+                    </label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox"
+                           name="addFragile" value="true" id="fragCheck" />
+                    <label class="form-check-label" for="fragCheck">
+                        Fragile Protection (+10 ₺)
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="alert alert-info" id="cargoPriceBox">
+            Estimated cargo price will show here
+        </div>
+
+        <button type="submit" class="btn btn-success w-100 btn-lg">
+            Place Order
+        </button>
+    </form>
+}
+
+@section Scripts {
+    <script>
+        // Dinamik kargo qiyməti göstər
+        function updateCargoPrice() {
+            const company = document.getElementById("cargoSelect").value;
+            const weight = parseFloat(document.querySelector("[name=weight]").value) || 1;
+            const distance = parseFloat(document.querySelector("[name=distance]").value) || 100;
+            const insurance = document.getElementById("insCheck").checked ? 50 : 0;
+            const fragile = document.getElementById("fragCheck").checked ? 10 : 0;
+
+            let base = 0;
+            if (company === "Aras")    base = (weight * 2.5) + (distance * 0.1);
+            if (company === "Yurtici") base = (weight * 2)   + (distance * 0.2);
+            if (company === "Global")  base = (weight * 3)   + (distance * 0.1);
+
+            const total = base + insurance + fragile;
+            document.getElementById("cargoPriceBox").innerHTML =
+                ` Estimated cargo price: <strong>${total.toFixed(2)} ₺</strong>
+                 ${insurance > 0 ? ' + Insurance' : ''}
+                 ${fragile > 0 ? ' + Fragile' : ''}`;
+        }
+
+        document.getElementById("cargoSelect").addEventListener("change", updateCargoPrice);
+        document.querySelector("[name=weight]").addEventListener("input", updateCargoPrice);
+        document.querySelector("[name=distance]").addEventListener("input", updateCargoPrice);
+        document.getElementById("insCheck").addEventListener("change", updateCargoPrice);
+        document.getElementById("fragCheck").addEventListener("change", updateCargoPrice);
+
+        updateCargoPrice(); // ilk yükləmədə çağır
+    </script>
+}

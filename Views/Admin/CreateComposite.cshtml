@@ -1,0 +1,17 @@
+﻿<h2>Create Composite Product</h2>
+
+<form method="post">
+    <input name="name" placeholder="Product Name" class="form-control mb-2" />
+
+    <h5>Select Components</h5>
+
+    @foreach (var p in ViewBag.SimpleProducts)
+    {
+            <div>
+                <input type="checkbox" name="componentIds" value="@p.Id" />
+            @p.Name (@p.Price ₺)
+            </div>
+    }
+
+    <button class="btn btn-success mt-3">Create</button>
+</form>

@@ -1,0 +1,74 @@
+﻿@model List<nyatproje.Models.Order>
+@using nyatproje.Models
+
+@{
+    ViewData["Title"] = "Courier Dashboard";
+    var shipments = ViewBag.Shipments as List<Shipment>;
+}
+
+<h2 class="mb-4">Courier Dashboard</h2>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<table class="table table-bordered">
+    <thead class="table-dark">
+        <tr>
+            <th>Order ID</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Cargo Company</th>
+            <th>Tracking No</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var o in Model)
+        {
+            var shipment = shipments?.FirstOrDefault(s => s.OrderId == o.Id);
+            <tr>
+                <td>@o.Id</td>
+                <td>@o.TotalPrice ₺</td>
+                <td>
+                    <span class="badge
+                        @(o.GetStatus() == "Shipped"   ? "bg-info"      :
+                          o.GetStatus() == "Delivered" ? "bg-success"   :
+                          o.GetStatus() == "Returned"  ? "bg-secondary" : "bg-light text-dark")">
+                        @o.GetStatus()
+                    </span>
+                </td>
+                <td>@(shipment?.CargoCompany ?? "—")</td>
+                <td>@(shipment?.TrackingNumber ?? "—")</td>
+                <td>
+                    @if (o.GetStatus() == "Shipped")
+                    {
+                        <!-- Delivered butonu -->
+                        <form asp-action="DeliverOrder" method="post"
+                              style="display:inline;">
+                            <input type="hidden" name="orderId" value="@o.Id" />
+                            <button class="btn btn-success btn-sm">
+                                 Delivered
+                            </button>
+                        </form>
+
+                        <!-- Return butonu -->
+                        <form asp-action="ReturnOrder" method="post"
+                              style="display:inline;">
+                            <input type="hidden" name="orderId" value="@o.Id" />
+                            <button class="btn btn-warning btn-sm"
+                                    onclick="return confirm('Return this order?')">
+                                Return
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <span class="text-muted">—</span>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

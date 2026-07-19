@@ -1,0 +1,44 @@
+﻿@model List<nyatproje.Models.Order>
+
+@{
+    ViewData["Title"] = "My Orders";
+}
+
+<h2 class="mb-4">My Orders</h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        You have no orders yet.
+    </div>
+}
+else
+{
+    @foreach (var order in Model)
+    {
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between">
+                <strong>Order #@order.Id</strong>
+                <span class="badge bg-primary">@order.GetStatus()</span> 
+            </div>
+
+            <div class="card-body">
+
+                <ul class="list-group mb-3">
+                    @foreach (var item in order.Items)
+                    {
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>@item.ProductName</span>
+                            <span>@item.Quantity x @item.PriceAtPurchase ₺</span>
+                        </li>
+                    }
+                </ul>
+
+                <h5 class="text-end">
+                    Total: <strong>@order.TotalPrice ₺</strong>
+                </h5>
+
+            </div>
+        </div>
+    }
+}
